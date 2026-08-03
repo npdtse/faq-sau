@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - Planilha de Controle SAU</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- GSAP (GreenSock) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* === [CAPÍTULO] ESTILOS GLOBAIS === */
+        :root {
+            --primary: #004a80;
+            --primary-hover: #003359;
+            --accent: #00a3e0;
+            --accent-light: #e6f6fc;
+            --bg-app: #f4f7fa;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            
+            /* Sistema de Sombras */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+            
+            /* Transição Padrão */
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* === [CAPÍTULO] LAYOUT PRINCIPAL === */
+        .hero {
+            background: linear-gradient(135deg, #002d54 0%, #004a80 100%);
+            color: white;
+            padding: 4.5rem 1.5rem 6.5rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(0, 163, 224, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero__container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero__logo {
+            max-width: 130px;
+            height: auto;
+            margin-bottom: 1.5rem;
+            opacity: 0.95;
+            transition: transform var(--transition-normal);
+        }
+
+        .hero__logo:hover {
+            transform: scale(1.03);
+        }
+
+        .hero__title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .hero__subtitle {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 400;
+        }
+
+        .main-content {
+            max-width: 850px;
+            margin: -3.5rem auto 4rem auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* === [CAPÍTULO] COMPONENTES === */
+        
+        /* Barra de Pesquisa e Filtros */
+        .search-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1.25rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box__input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.25rem;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text-main);
+            background-color: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .search-box__input:focus {
+            background-color: var(--bg-card);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.15);
+        }
+
+        /* Chips de Categoria */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .filter-tab:hover {
+            border-color: var(--border-hover);
+            color: var(--text-main);
+            background-color: var(--bg-app);
+        }
+
+        .filter-tab--active {
+            background-color: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--primary);
+        }
+
+        /* Tabela Unificada de FAQ (Acordeão Agrupado) */
+        .faq-table {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            transition: background-color var(--transition-fast);
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-item:hover {
+            background-color: rgba(0, 74, 128, 0.01);
+        }
+
+        .faq-item--active {
+            background-color: rgba(0, 74, 128, 0.02);
+        }
+
+        .faq-item__header {
+            width: 100%;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            outline: none;
+            gap: 1.5rem;
+        }
+
+        /* Lado Esquerdo do Cabeçalho: Número + Pergunta + Compartilhar */
+        .faq-item__left {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .faq-item__number {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--primary);
+            background-color: var(--accent-light);
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            min-width: 40px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .faq-item__question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        /* Botão de Cópia de Link do Acordeão */
+        .faq-item__share-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all var(--transition-fast);
+            margin-left: 0.5rem;
+        }
+
+        .faq-item__header:hover .faq-item__share-btn {
+            opacity: 1;
+        }
+
+        .faq-item__share-btn:hover {
+            color: var(--primary);
+            background-color: var(--accent-light);
+        }
+
+        /* Lado Direito do Cabeçalho: Etiqueta + Gatilho */
+        .faq-item__right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .faq-item__badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .faq-item__badge--geral {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .faq-item__badge--auditorias {
+            background-color: rgba(0, 74, 128, 0.08);
+            color: var(--primary);
+        }
+
+        .faq-item__badge--consultorias {
+            background-color: rgba(16, 185, 129, 0.08);
+            color: #10b981;
+        }
+
+        /* Etiqueta de Auditoria Financeira Estilizada (Indigo) */
+        .faq-item__badge--financeira {
+            background-color: rgba(124, 58, 237, 0.08);
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.15);
+        }
+
+        .faq-item__trigger {
+            color: var(--text-muted);
+            transition: transform var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--bg-app);
+        }
+
+        .faq-item--active .faq-item__trigger {
+            transform: rotate(180deg);
+            background-color: var(--accent-light);
+            color: var(--primary);
+        }
+
+        /* Corpo do Acordeão */
+        .faq-item__body {
+            height: 0;
+            overflow: hidden;
+        }
+
+        .faq-item__content {
+            padding: 0 1.5rem 1.75rem 4.75rem; /* Alinha o texto do conteúdo exatamente sob a pergunta */
+            color: var(--text-main);
+            font-size: 0.975rem;
+        }
+
+        /* Ajuste de Microtipografia */
+        .faq-item__content p {
+            font-size: 0.95rem;
+            line-height: 1.7; /* Proporção áurea de leitura suave */
+            color: #334155;    /* Slate-700: mais confortável visualmente */
+            letter-spacing: -0.011em; /* Ajuste moderno de microespaçamento */
+            margin-bottom: 1rem;
+        }
+
+        .faq-item__content p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Estilização de Termos Técnicos em Ênfase */
+        .faq-item__content em {
+            font-style: normal;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background-color: #f1f5f9; /* Slate-100 */
+            color: #0f172a;            /* Slate-900 */
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            display: inline-block;
+            line-height: 1.25;
+            margin: 0 0.15rem;
+        }
+
+        /* Estilização para Listas no Conteúdo */
+        .faq-item__content ul {
+            margin-bottom: 1rem;
+            padding-left: 1.25rem;
+        }
+
+        .faq-item__content li {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #334155;
+            margin-bottom: 0.5rem;
+        }
+
+        .faq-item__content li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Highlight de busca dinâmica */
+        mark.highlight {
+            background-color: rgba(254, 240, 138, 0.7);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 2px;
+        }
+
+        /* Widget de Utilidade */
+        .faq-item__feedback {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border);
+        }
+
+        .faq-item__feedback-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .faq-item__feedback-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: all var(--transition-fast);
+        }
+
+        .faq-item__feedback-btn:hover {
+            border-color: var(--accent);
+            color: var(--primary);
+            background-color: var(--accent-light);
+        }
+
+        /* Estados ativos para botões de feedback do localStorage */
+        .faq-item__feedback-btn--active {
+            background-color: var(--accent-light) !important;
+            border-color: var(--accent) !important;
+            color: var(--primary) !important;
+            font-weight: 600;
+        }
+
+        /* Botão de Retorno e Ações */
+        .actions-box {
+            text-align: center;
+            margin-top: 3.5rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-fast);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-back:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-back:active {
+            transform: translateY(0);
+        }
+
+        /* Estado Vazio de Busca */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--border-hover);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state__title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        /* === [CAPÍTULO] RESPONSIVIDADE === */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 3.5rem 1rem 5.5rem 1rem;
+            }
+
+            .hero__title {
+                font-size: 1.85rem;
+            }
+
+            .hero__subtitle {
+                font-size: 1rem;
+            }
+
+            .main-content {
+                margin-top: -3rem;
+                padding: 0 1rem;
+            }
+
+            .search-container {
+                padding: 1.25rem;
+            }
+
+            .filter-tabs {
+                gap: 0.375rem;
+            }
+
+            .filter-tab {
+                padding: 0.45rem 0.85rem;
+                font-size: 0.8rem;
+            }
+
+            .faq-item__header {
+                padding: 1.25rem;
+                gap: 1rem;
+            }
+
+            .faq-item__left {
+                gap: 0.875rem;
+            }
+
+            .faq-item__number {
+                min-width: 32px;
+                padding: 0.25rem 0.5rem;
+                font-size: 0.8rem;
+            }
+
+            .faq-item__question {
+                font-size: 0.975rem;
+            }
+
+            .faq-item__content {
+                padding: 0 1.25rem 1.5rem 1.25rem; /* Recua o padding lateral no mobile */
+            }
+
+            .faq-item__badge {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.65rem;
+            }
+
+            .faq-item__share-btn {
+                opacity: 0.65;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .faq-item__header {
+                align-items: flex-start;
+            }
+
+            .faq-item__right {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.5rem;
+                margin-top: 0.25rem;
+            }
+
+            .faq-item__trigger {
+                width: 28px;
+                height: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="hero__container">
+            <img class="hero__logo" src="tse-logo.png" alt="Logo TSE" onerror="this.style.display='none'"/>
+            <h1 class="hero__title">Dúvidas Frequentes</h1>
+            <div class="hero__subtitle">Planilha de Controle de Auditorias, Consultorias e Monitoramentos</div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        
+        <!-- Bloco de Busca e Categorias -->
+        <section class="search-container">
+            <div class="search-box">
+                <i data-lucide="search" size="20"></i>
+                <input type="text" id="searchInput" class="search-box__input" placeholder="O que você está procurando? Digite termos chaves..." aria-label="Buscar na ajuda">
+            </div>
+            
+            <div class="filter-tabs" role="tablist">
+                <button class="filter-tab filter-tab--active" data-filter="all">
+                    <i data-lucide="layers" size="16"></i> Todos
+                </button>
+                <button class="filter-tab" data-filter="geral">
+                    <i data-lucide="help-circle" size="16"></i> Geral
+                </button>
+                <button class="filter-tab" data-filter="auditorias">
+                    <i data-lucide="shield-check" size="16"></i> Auditorias
+                </button>
+                <button class="filter-tab" data-filter="consultorias">
+                    <i data-lucide="briefcase" size="16"></i> Consultorias
+                </button>
+                <button class="filter-tab" data-filter="financeira">
+                    <i data-lucide="coins" size="16"></i> Aud. Financeiras
+                </button>
+            </div>
+        </section>
+
+        <!-- Tabela de FAQ (Acordeão Unificado) -->
+        <section class="faq-table" id="faqTable">
+
+            <!-- Item 1 -->
+            <div class="faq-item" id="pergunta-01" data-category="geral">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">01</span>
+                        <h2 class="faq-item__question">Posso pintar células da planilha?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--geral">Geral</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Não. Por padrão, a planilha utiliza cores de fundo para indicar células com <strong>fórmulas e cálculos automatizados</strong>. Alterar essas cores pode prejudicar o entendimento dos demais usuários.</p>
+                            <p>Se precisar destacar apenas os processos da sua unidade, utilize os filtros no cabeçalho das colunas.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Novo Item 2 (Adicionado Conforme Solicitado) -->
+            <div class="faq-item" id="pergunta-02" data-category="geral">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">02</span>
+                        <h2 class="faq-item__question">Posso alterar os dados de células com fundo colorido?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--geral">Geral</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Não. As células coloridas são automatizadas e contêm fórmulas essenciais para o cálculo de métricas de desempenho e para a integridade dos dados da planilha.</p>
+                            <p>Se notar algum erro aparente em uma célula colorida, verifique se as informações inseridas nas etapas anteriores (células de fundo branco) estão corretas.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-03" data-category="geral">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">03</span>
+                        <h2 class="faq-item__question">Como preencher a data de início de cada etapa?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--geral">Geral</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Não é mais necessário preencher a <em>Data de Início</em> das etapas.</p>
+                            <p>A única exceção a esta regra é a <strong>data de início da etapa 1</strong>. Por exemplo, deve ser preenchida a data de início na etapa que contém o "Memorando de Abertura" como artefato, nas auditorias do tipo ordinária ou contínua.</p>
+                            <p>No restante da planilha, basta informar as datas de conclusão e deixar em branco as datas de início.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-04" data-category="geral">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">04</span>
+                        <h2 class="faq-item__question">O fluxo das etapas é linear?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--geral">Geral</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Sim, o fluxo é <strong>totalmente linear</strong>.</p>
+                            <p>Cada etapa deve conter uma data de conclusão obrigatoriamente posterior à data de conclusão da etapa anterior.</p>
+                            <p>O artefato antes chamado <em>Levantamento e Documentos do Processo</em> foi renomeado para <em>Entendimento Preliminar do Objeto</em>, para melhor adequação semântica.</p>
+                            <p>Caso surja a necessidade de se levantar informações adicionais no decorrer do processo, esse levantamento deve ser considerado parte da etapa em execução. Por exemplo, se isso ocorrer durante a <em>Aplicação de Testes</em>, as informações adicionais levantadas passam a integrar essa etapa, sem retorno à etapa anterior.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-05" data-category="consultorias">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">05</span>
+                        <h2 class="faq-item__question">É necessário preencher achados e recomendações em consultorias?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--consultorias">Consultorias</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Não. Esses campos devem ser preenchidos apenas em processos de <strong>auditoria</strong>.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 6 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-06" data-category="consultorias">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">06</span>
+                        <h2 class="faq-item__question">Como fazer registros de coleta e análise de dados em Consultorias?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--consultorias">Consultorias</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Os artefatos antes chamados <em>Coleta de Dados</em> e <em>Análise de Dados</em> foram agrupados para um único artefato chamado <em>Coleta e Análise de Dados</em>.</p>
+                            <p>Fizemos isso diante do fluxo iterativo natural <code>coleta -> análise -> nova coleta -> nova análise</code> que tornava complexo mensurar uma linearidade estrita. Agora, o preenchimento da <em>Data de Conclusão</em> deve ser feito unicamente após o encerramento desta iteração.</p>
+                            <p>Da mesma forma que acontece nas auditorias com o <em>Entendimento Preliminar do Objeto</em>, se houver necessidade de novas coletas e análises de dados em etapas posteriores, as informações passam a integrar a etapa em execução, sem retornar à anterior.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Item 7 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-07" data-category="auditorias">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">07</span>
+                        <h2 class="faq-item__question">O que fazer quando não houver achados em uma auditoria?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--auditorias">Auditorias</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <ul>
+                                <p>Se a auditoria não registrar achados, siga estas orientações para o preenchimento das datas:</p>
+                                <li><em>Quadro de Achados</em>: Insira a data em que os papéis de trabalho foram apresentados à supervisão (coordenador + secretário).</li>
+                                <li><em>Resposta ao Quadro de Achados</em>: Repita exatamente a mesma data informada na etapa anterior (Quadro de Achados).</li>
+                            </ul>
+                            <p>Para registrar essa situação ou outras informações relevantes, utilize a coluna <em>Observações</em>, de livre preenchimento, localizada entre <em>Descrição</em> e <em>PAA de Referência</em>.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 8 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-08" data-category="auditorias">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">08</span>
+                        <h2 class="faq-item__question">Qual PAA de Referência usar quando a avaliação começa em um ano e termina no seguinte?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--auditorias">Auditorias</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Deve-se considerar sempre o <strong>ano do PAA mais recente</strong> em que a avaliação tiver sido incluída.</p>
+                            <p>Caso a avaliação seja concluída no ano subsequente, certifique-se de marcar a coluna <em>Auditoria será finalizada após o Ano de Referência</em>.</p>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 9 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-09" data-category="financeira">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">09</span>
+                        <h2 class="faq-item__question">Como preencher as etapas de monitoramento e as recomendações em auditorias financeiras?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--financeira">Aud. Financeira</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Como a auditoria financeira tem regras próprias (o monitoramento pode durar mais de 2 anos e os resultados vão direto para o Relatório Final), siga estas orientações na planilha:</p>
+                            <ul>
+                                <li>Na aba de <strong>Avaliações</strong>: NÃO preencha as etapas do 1º e do 2º ciclo de monitoramento.</li>
+                                <li>Na aba de <strong>Recomendações</strong>, no 1º ano: Preencha a coluna <em>Status do 1º Ciclo de Monitoramento</em>.</li>
+                                <li>Na aba de <strong>Recomendações</strong>, do 2º ano em diante: Atualize periodicamente a coluna <em>Status do 2º Ciclo de Monitoramento</em> sempre que houver mudanças.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 10 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-10" data-category="financeira">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">10</span>
+                        <h2 class="faq-item__question">Nas auditorias financeiras, como preencher a coluna "Auditoria será finalizada após o Ano de Referência"?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--financeira">Aud. Financeira</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>O preenchimento depende da fase da auditoria de contas:</p>
+                            <ul>
+                                <li><strong>Auditorias Pré-encerramento</strong>: Deixe essa coluna em branco. Como o ano de conclusão da auditoria é o mesmo do PAA de Referência, não é necessário marcar a opção.</li>
+                                <li><strong>Auditorias Pós-encerramento</strong>: Marque <strong>"Sim"</strong>, pois a conclusão do trabalho ocorrerá apenas no ano seguinte.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 11 (ID Reordenado) -->
+            <div class="faq-item" id="pergunta-11" data-category="financeira">
+                <button class="faq-item__header" aria-expanded="false">
+                    <div class="faq-item__left">
+                        <span class="faq-item__number">11</span>
+                        <h2 class="faq-item__question">Como registrar os números SEI das auditorias financeiras pré e pós-encerramento?</h2>
+                        <span class="faq-item__share-btn" title="Copiar link direto para esta pergunta">
+                            <i data-lucide="link-2" size="14"></i>
+                        </span>
+                    </div>
+                    <div class="faq-item__right">
+                        <span class="faq-item__badge faq-item__badge--financeira">Aud. Financeira</span>
+                        <div class="faq-item__trigger">
+                            <i data-lucide="chevron-down" size="18"></i>
+                        </div>
+                    </div>
+                </button>
+                <div class="faq-item__body">
+                    <div class="faq-item__content">
+                        <div class="faq-item__text-wrapper">
+                            <p>Ao preencher os números dos processos no SEI, diferencie as etapas da auditoria acrescentando os seguintes sufixos:</p>
+                            <ul>
+                                <li>Use <strong>-A</strong> para as auditorias de contas <strong>pré-encerramento</strong> do exercício. Exemplo: 2026.00.000001234-5-A.</li>
+                                <li>Use <strong>-B</strong> para as auditorias de contas <strong>pós-encerramento</strong> do exercício. Exemplo: 2026.00.000001234-5-B.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="faq-item__feedback">
+                            <span class="faq-item__feedback-text">Esta resposta foi útil?</span>
+                            <button class="faq-item__feedback-btn btn-like">
+                                <i data-lucide="thumbs-up" size="14"></i> Sim
+                            </button>
+                            <button class="faq-item__feedback-btn btn-dislike">
+                                <i data-lucide="thumbs-down" size="14"></i> Não
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Estado Vazio para buscas sem resultados -->
+        <div class="empty-state" id="emptyState">
+            <i data-lucide="search-code"></i>
+            <h3 class="empty-state__title">Nenhum resultado encontrado</h3>
+            <p>Tente refinar sua busca utilizando outras palavras-chave.</p>
+        </div>
+
+        <!--<div class="actions-box">
+            <a href="index_01.html" class="btn-back">
+                <i data-lucide="arrow-left" size="18"></i> Voltar para a Apresentação
+            </a>
+        </div>-->
+
+    </main>
+
+    <footer style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border);">
+        Secretaria de Auditoria (SAU) | Núcleo de Pesquisa e Desenvolvimento (NPD)
+    </footer>
+
+    <!-- Script de Comportamento Dinâmico -->
+    <script>
+        /* === [CAPÍTULO] SCRIPT DE INICIALIZAÇÃO === */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Verificação de segurança de bibliotecas externas
+            const hasGSAP = typeof gsap !== 'undefined';
+            const hasLucide = typeof lucide !== 'undefined';
+            
+            if (hasLucide) {
+                lucide.createIcons();
+            }
+            
+            // Animação de entrada dos elementos da página usando GSAP (se disponível)
+            if (hasGSAP) {
+                gsap.from(".hero__logo", { opacity: 0, y: -20, duration: 0.8, ease: "power3.out" });
+                gsap.from(".hero__title", { opacity: 0, y: 15, duration: 0.8, delay: 0.2, ease: "power3.out" });
+                gsap.from(".hero__subtitle", { opacity: 0, y: 15, duration: 0.8, delay: 0.3, ease: "power3.out" });
+                gsap.from(".search-container", { opacity: 0, y: 25, duration: 0.8, delay: 0.4, ease: "back.out(1.5)" });
+                gsap.from(".faq-table", { 
+                    opacity: 0, 
+                    y: 30, 
+                    duration: 0.8, 
+                    delay: 0.5, 
+                    ease: "power2.out" 
+                });
+            }
+
+            initAccordion(hasGSAP);
+            initFiltersAndSearch();
+            initFeedbackSystem();
+            initDeepLinking(hasGSAP);
+        });
+
+        /* === [CAPÍTULO] COMPONENTES: ACORDEÃO === */
+        function initAccordion(hasGSAP) {
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            faqItems.forEach(item => {
+                const header = item.querySelector('.faq-item__header');
+                const body = item.querySelector('.faq-item__body');
+
+                header.addEventListener('click', () => {
+                    const isActive = item.classList.contains('faq-item--active');
+                    
+                    // Fecha todos os outros acordeões abertos
+                    faqItems.forEach(otherItem => {
+                        if (otherItem !== item && otherItem.classList.contains('faq-item--active')) {
+                            otherItem.classList.remove('faq-item--active');
+                            otherItem.querySelector('.faq-item__header').setAttribute('aria-expanded', 'false');
+                            if (hasGSAP) {
+                                gsap.to(otherItem.querySelector('.faq-item__body'), { 
+                                    height: 0, 
+                                    duration: 0.3, 
+                                    ease: "power2.inOut" 
+                                });
+                            } else {
+                                otherItem.querySelector('.faq-item__body').style.height = '0';
+                            }
+                        }
+                    });
+
+                    // Alterna o estado do item clicado
+                    if (isActive) {
+                        item.classList.remove('faq-item--active');
+                        header.setAttribute('aria-expanded', 'false');
+                        if (hasGSAP) {
+                            gsap.to(body, { height: 0, duration: 0.3, ease: "power2.inOut" });
+                        } else {
+                            body.style.height = '0';
+                        }
+                    } else {
+                        item.classList.add('faq-item--active');
+                        header.setAttribute('aria-expanded', 'true');
+                        
+                        if (hasGSAP) {
+                            // Executa animação dinâmica de expansão com GSAP
+                            gsap.fromTo(body, 
+                                { height: 0 }, 
+                                { height: "auto", duration: 0.4, ease: "back.out(1.2)" }
+                            );
+
+                            // Animação stagger nos elementos internos da resposta (Sugestão 4 Aprovada)
+                            const elementsToAnimate = body.querySelectorAll('.faq-item__text-wrapper > *, .faq-item__feedback');
+                            gsap.fromTo(elementsToAnimate,
+                                { opacity: 0, y: 8 },
+                                { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, delay: 0.12, ease: "power2.out" }
+                            );
+                        } else {
+                            body.style.height = 'auto';
+                        }
+                    }
+                });
+            });
+        }
+
+        /* === [CAPÍTULO] COMPONENTES: BUSCA E HIGHLIGHT === */
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function initFiltersAndSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            const faqItems = document.querySelectorAll('.faq-item');
+            const emptyState = document.getElementById('emptyState');
+            const faqTable = document.getElementById('faqTable');
+            
+            let currentFilter = 'all';
+            let searchQuery = '';
+
+            // Armazena em memória o HTML original de cada item para possibilitar reset seguro do highlight de busca
+            faqItems.forEach(item => {
+                const questionEl = item.querySelector('.faq-item__question');
+                const textWrapperEl = item.querySelector('.faq-item__text-wrapper');
+                
+                if (questionEl && textWrapperEl) {
+                    questionEl._originalHTML = questionEl.innerHTML;
+                    textWrapperEl._originalHTML = textWrapperEl.innerHTML;
+                }
+            });
+
+            function performFilter() {
+                let matchCount = 0;
+
+                faqItems.forEach(item => {
+                    const category = item.getAttribute('data-category');
+                    const questionEl = item.querySelector('.faq-item__question');
+                    const textWrapperEl = item.querySelector('.faq-item__text-wrapper');
+                    
+                    if (!questionEl || !textWrapperEl) return;
+
+                    // Reseta os destaques (highlight) antes de reavaliar
+                    questionEl.innerHTML = questionEl._originalHTML;
+                    textWrapperEl.innerHTML = textWrapperEl._originalHTML;
+
+                    const questionText = questionEl.textContent.toLowerCase();
+                    const answerText = textWrapperEl.textContent.toLowerCase();
+                    
+                    const matchesCategory = (currentFilter === 'all' || category === currentFilter);
+                    const matchesSearch = (questionText.includes(searchQuery) || answerText.includes(searchQuery));
+
+                    if (matchesCategory && matchesSearch) {
+                        item.style.display = 'block';
+                        matchCount++;
+
+                        // Aplica o destaque (highlight) apenas nos termos encontrados
+                        if (searchQuery) {
+                            const regex = new RegExp(`(${escapeRegExp(searchQuery)})`, 'gi');
+                            questionEl.innerHTML = questionEl.innerHTML.replace(regex, '<mark class="highlight">$1</mark>');
+                            textWrapperEl.innerHTML = textWrapperEl.innerHTML.replace(regex, '<mark class="highlight">$1</mark>');
+                        }
+                    } else {
+                        item.style.display = 'none';
+                        // Fecha o acordeão se ele estiver oculto pelo filtro
+                        if (item.classList.contains('faq-item--active')) {
+                            item.classList.remove('faq-item--active');
+                            item.querySelector('.faq-item__body').style.height = '0';
+                            item.querySelector('.faq-item__header').setAttribute('aria-expanded', 'false');
+                        }
+                    }
+                });
+
+                // Controla a exibição do Estado Vazio e da Tabela
+                if (matchCount === 0) {
+                    emptyState.style.display = 'block';
+                    faqTable.style.display = 'none';
+                } else {
+                    emptyState.style.display = 'none';
+                    faqTable.style.display = 'flex';
+                }
+            }
+
+            // Handler para a barra de pesquisa
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase().trim();
+                performFilter();
+            });
+
+            // Handlers para as abas de filtro
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    filterTabs.forEach(t => t.classList.remove('filter-tab--active'));
+                    tab.classList.add('filter-tab--active');
+                    
+                    currentFilter = tab.getAttribute('data-filter');
+                    performFilter();
+
+                    // Animação de sutil pulo do chip ativo (GSAP Easing Mola)
+                    if (typeof gsap !== 'undefined') {
+                        gsap.from(tab, { scale: 0.9, duration: 0.3, ease: "back.out(1.7)" });
+                    }
+                });
+            });
+        }
+
+        /* === [CAPÍTULO] COMPONENTES: FEEDBACK DE UTILIDADE === */
+        function initFeedbackSystem() {
+            const hasSwal = typeof Swal !== 'undefined';
+            const Toast = hasSwal ? Swal.mixin({
+                toast: true,
+                position: 'bottom-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer);
+                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                }
+            }) : null;
+
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            faqItems.forEach(item => {
+                const faqId = item.id;
+                const likeBtn = item.querySelector('.btn-like');
+                const dislikeBtn = item.querySelector('.btn-dislike');
+
+                if (!likeBtn || !dislikeBtn) return;
+
+                // Atualiza visual inicial dos botões com base no localStorage
+                updateFeedbackUI(item);
+
+                likeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Impede o colapso indesejado do acordeão
+                    const currentVote = localStorage.getItem(`faq_vote_${faqId}`);
+                    
+                    if (currentVote === 'like') {
+                        localStorage.removeItem(`faq_vote_${faqId}`);
+                        if (Toast) Toast.fire({ icon: 'info', title: 'Voto removido.' });
+                    } else {
+                        localStorage.setItem(`faq_vote_${faqId}`, 'like');
+                        if (Toast) Toast.fire({ icon: 'success', title: 'Voto registrado como Útil!' });
+                        if (typeof gsap !== 'undefined') {
+                            gsap.to(likeBtn, { scale: 1.15, duration: 0.1, yoyo: true, repeat: 1, ease: "power2.out" });
+                        }
+                    }
+                    updateFeedbackUI(item);
+                });
+
+                dislikeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Impede o colapso indesejado do acordeão
+                    const currentVote = localStorage.getItem(`faq_vote_${faqId}`);
+                    
+                    if (currentVote === 'dislike') {
+                        localStorage.removeItem(`faq_vote_${faqId}`);
+                        if (Toast) Toast.fire({ icon: 'info', title: 'Voto removido.' });
+                    } else {
+                        localStorage.setItem(`faq_vote_${faqId}`, 'dislike');
+                        if (Toast) Toast.fire({ icon: 'warning', title: 'Voto registrado como Não Útil.' });
+                        if (typeof gsap !== 'undefined') {
+                            gsap.to(dislikeBtn, { scale: 1.15, duration: 0.1, yoyo: true, repeat: 1, ease: "power2.out" });
+                        }
+                    }
+                    updateFeedbackUI(item);
+                });
+            });
+        }
+
+        function updateFeedbackUI(item) {
+            const faqId = item.id;
+            const vote = localStorage.getItem(`faq_vote_${faqId}`);
+            const likeBtn = item.querySelector('.btn-like');
+            const dislikeBtn = item.querySelector('.btn-dislike');
+
+            if (!likeBtn || !dislikeBtn) return;
+
+            likeBtn.classList.remove('faq-item__feedback-btn--active');
+            dislikeBtn.classList.remove('faq-item__feedback-btn--active');
+
+            if (vote === 'like') {
+                likeBtn.classList.add('faq-item__feedback-btn--active');
+            } else if (vote === 'dislike') {
+                dislikeBtn.classList.add('faq-item__feedback-btn--active');
+            }
+        }
+
+        /* === [CAPÍTULO] COMPONENTES: DEEP LINKING === */
+        function initDeepLinking(hasGSAP) {
+            const hasSwal = typeof Swal !== 'undefined';
+            const Toast = hasSwal ? Swal.mixin({
+                toast: true,
+                position: 'bottom-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            }) : null;
+
+            // 1. Configurar cliques nos botões de cópia de link direto
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach(item => {
+                const shareBtn = item.querySelector('.faq-item__share-btn');
+                if (shareBtn) {
+                    shareBtn.addEventListener('click', (e) => {
+                        e.stopPropagation(); // Não dispara a expansão do acordeão
+                        
+                        const directUrl = window.location.origin + window.location.pathname + '#' + item.id;
+                        
+                        navigator.clipboard.writeText(directUrl).then(() => {
+                            if (Toast) {
+                                Toast.fire({
+                                    icon: 'success',
+                                    title: 'Link direto copiado para compartilhar!'
+                                });
+                            }
+                        }).catch(() => {
+                            if (Toast) {
+                                Toast.fire({
+                                    icon: 'error',
+                                    title: 'Falha ao copiar link.'
+                                });
+                            }
+                        });
+                    });
+                }
+            });
+
+            // 2. Tratar abertura automática de hash com tratamento defensivo de erros (Try...Catch)
+            const hash = window.location.hash;
+            if (hash) {
+                try {
+                    const targetItem = document.querySelector(hash);
+                    if (targetItem && targetItem.classList.contains('faq-item')) {
+                        // Adiciona as classes necessárias de estado ativo
+                        targetItem.classList.add('faq-item--active');
+                        const header = targetItem.querySelector('.faq-item__header');
+                        const body = targetItem.querySelector('.faq-item__body');
+                        
+                        if (header) header.setAttribute('aria-expanded', 'true');
+                        
+                        if (body) {
+                            if (hasGSAP) {
+                                gsap.set(body, { height: "auto" });
+                            } else {
+                                body.style.height = 'auto';
+                            }
+                        }
+
+                        // Rolagem suave e feedback visual luminoso temporário
+                        setTimeout(() => {
+                            targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            
+                            if (hasGSAP) {
+                                gsap.fromTo(targetItem, 
+                                    { backgroundColor: "rgba(0, 163, 224, 0.15)" }, 
+                                    { backgroundColor: "rgba(255, 255, 255, 0)", duration: 2.0, clearProps: "backgroundColor" }
+                                );
+                            }
+                        }, 600);
+                    }
+                } catch (e) {
+                    console.warn("Seletor de hash na URL é inválido e foi ignorado de forma segura:", hash, e);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
